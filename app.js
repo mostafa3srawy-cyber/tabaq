@@ -234,6 +234,8 @@
     const h = (location.hash || '#/').replace(/^#/, '').split('?')[0];
     const parts = h.split('/').filter(Boolean);
     window.scrollTo(0, 0);
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
     if (parts[0] === 'm') return viewMenu(parts[1]);
     if (parts[0] === 't') return viewMenu(parts[1], parts[2]);
     if (parts[0] === 'b') return viewBuilder(parts[1] || 'napoli');
