@@ -37,7 +37,7 @@
     top.innerHTML = `
       <button class="c-ico" id="back">${svg.back}</button>
       <div class="c-brand">${t.name}</div>
-      <button class="c-cart" id="cart">${svg.bag}<b id="cnum">${bag().get(tenantId).length}</b></button>`;
+      <button class="c-cartbtn" id="cart">${svg.bag}<b id="cnum">${bag().get(tenantId).length}</b></button>`;
     app.appendChild(top);
 
     const hero = document.createElement('div');
@@ -201,6 +201,7 @@
     function draw() {
       sheet.innerHTML = `
         <button class="c-close" id="x">✕</button>
+        <div class="c-scroll">
         ${it.img ? `<div class="c-hero-img"><img src="${it.img}" alt=""></div>` : ''}
         <div class="c-sheet-body">
           <h2>${it.name}</h2>
@@ -213,6 +214,7 @@
               <span class="c-box">${chosen[e.id] ? '✓' : ''}</span><span class="c-en">${e.name}</span><span class="c-ep" dir="ltr">+${money(e.price)}</span></button>`).join('')}</div></div>` : ''}
           <div class="c-row"><div class="c-rlbl">الكمية</div>
             <div class="c-stepper"><button id="mi">−</button><b>${qty}</b><button id="pl">+</button></div></div>
+        </div>
         </div>
         <div class="c-sheetbar">
           <button class="c-primary" id="add"><span>أضف للطلب</span><b>${money(unit() * qty)} ج.م</b></button>
@@ -273,10 +275,10 @@
           </div>` : `<button class="c-outline c-backmenu" id="backmenu">ارجع للمنيو واختار حاجة</button>`}
 
           ${items.length ? `<div class="c-block"><div class="c-btitle">حاجة تانية؟</div>
-            <div class="c-sugg">${sugg.map(it => `<div class="c-sg" data-id="${it.id}">
-              <div class="c-sgimg">${it.img ? `<img src="${it.img}" alt="">` : `<span>${it.name}</span>`}</div>
-              <b>${it.name}</b><span>${money(it.sizes[0].p)} ج.م</span>
-              <button class="c-add" data-add="${it.id}">${svg.plus}</button>
+            <div class="c-addlist">${sugg.slice(0,3).map(it => `<div class="c-addrow" data-id="${it.id}">
+              ${it.img ? `<div class="c-arimg"><img src="${it.img}" alt=""></div>` : ''}
+              <div class="c-artxt"><b>${it.name}</b><span>${money(it.sizes[0].p)} ج.م</span></div>
+              <button class="c-aradd" data-add="${it.id}">${svg.plus}</button>
             </div>`).join('')}</div></div>` : ''}
 
           ${items.length ? `<div class="c-block"><div class="c-btitle">بياناتك</div>
@@ -301,7 +303,7 @@
       wrap.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const a = bag().get(tenantId); const k = +b.dataset.p; a[k].qty = (a[k].qty || 1) + 1; save(); draw(); });
       wrap.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const a = bag().get(tenantId); const k = +b.dataset.m; a[k].qty = Math.max(1, (a[k].qty || 1) - 1); save(); draw(); });
       wrap.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const a = bag().get(tenantId); a.splice(+b.dataset.x, 1); save(); draw(); });
-      wrap.querySelectorAll('.c-sg').forEach(s => s.onclick = (e) => { if (e.target.closest('[data-add]')) return; location.hash = `#/d/${tenantId}/${s.dataset.id}`; });
+      wrap.querySelectorAll('.c-addrow').forEach(s => s.onclick = (e) => { if (e.target.closest('[data-add]')) return; location.hash = `#/d/${tenantId}/${s.dataset.id}`; });
       wrap.querySelectorAll('[data-add]').forEach(b => b.onclick = (e) => {
         e.stopPropagation();
         const it = findItem(t, b.dataset.add);
@@ -319,7 +321,7 @@
           <h2>وصل طلبك</h2>
           <p>${num} صنف · ${mode === 'delivery' ? 'دليفري' : mode === 'dinein' ? 'في المطعم' : 'استلام'}${name ? ' · ' + name : ''}</p>
           <div class="c-donenum">${money(tot)} ج.م</div>
-          <p class="c-donesub">${phone ? 'هنتواصل معاك على ' + phone : 'المطبخ بدأ يجهّز طلبك'}</p>
+          <p class="c-donesub">${mode === 'delivery' ? 'المطبخ استلم طلبك وهنبدأ التجهيز' : 'المطبخ استلم طلبك — هننده عليك لما يجهز'}</p>
           <button class="c-outline" id="ok">ارجع للمنيو</button>
         </div>`;
         app.querySelector('#ok').onclick = () => { location.hash = `#/m/${tenantId}`; };
